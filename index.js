@@ -3,7 +3,7 @@
 var through = require('through2');
 var gutil = require('gulp-util');
 
-module.exports = function filelog (taskParam) {
+module.exports = function filelog (taskParam, options) {
   var count = 0;
 
   function decorate (color, text) {
@@ -11,6 +11,12 @@ module.exports = function filelog (taskParam) {
   }
 
   return through.obj(function (file, enc, callback) {
+    if (options && options.skipEmpty &&
+        (file.isNull() || (file.isBuffer() && file.contents.length === 0))) {
+      this.push(file);
+      return callback();
+    }
+
     var items = [];
     count++;
 

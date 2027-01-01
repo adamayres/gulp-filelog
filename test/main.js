@@ -100,6 +100,27 @@ describe('gulp-filelog', function () {
     done();
   });
 
+  it('can hide empty entries without dropping files', function (done) {
+    var stream = filelog('task', { skipEmpty: true });
+    var nonempty = new gutil.File({ path: 'full.txt', contents: new Buffer('data') });
+    var received = [];
+    var messages = [];
+    var log = gutil.log;
+    gutil.log = function (message) { messages.push(message); };
+    stream.on('data', function (file) { received.push(file); });
+    stream.on('end', function () {
+      gutil.log = log;
+      received.should.eql([srcFile2, srcFile1, nonempty]);
+      messages.length.should.eql(2);
+      messages[0].should.containEql(nonempty.path);
+      messages[1].should.containEql('Found [' + gutil.colors.yellow('1') + '] files.');
+      done();
+    });
+    stream.write(srcFile2);
+    stream.write(srcFile1);
+    stream.end(nonempty);
+  });
+
   afterEach(function () {
     process.stdout.write = originalStdoutWrite;
   });

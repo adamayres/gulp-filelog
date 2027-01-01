@@ -35,7 +35,15 @@ gulp.src('./src/*.ext')
 
 ## API
 
-### filelog([task])
+### filelog([task], [options])
+
+Pass `{ skipEmpty: true }` as the second argument to omit null files and
+zero-byte buffers from the log and its count. All files still pass through
+the stream. By default every file is logged.
+
+```js
+.pipe(filelog('build', { skipEmpty: true }))
+```
 
 #### task
 Type: `String`
